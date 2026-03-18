@@ -39,6 +39,8 @@ mod imp {
     use crate::native::VibrancyMode;
     use crate::settings::Settings;
     use crate::widgets::endpoint::EndpointPane;
+    use crate::widgets::endpoint::ws_endpoint_pane::WsEndpointPane;
+    use crate::widgets::endpoint::ws_log_pane::WsLogPane;
     use crate::widgets::shell::{BasePane, BasePaneExt};
     use crate::widgets::welcome::WelcomePane;
     use crate::{config, widgets::*};
@@ -313,7 +315,7 @@ mod imp {
         pub(super) fn action_new_endpoint(&self) {
             self.kill_clean_drafts();
 
-            let pane = EndpointPane::default();
+            let pane = WsEndpointPane::default();
             self.insert_pane_into_tabs(&pane.clone().upcast());
             let _ = pane.activate_action("endpoint.focus-url", None);
         }
@@ -695,6 +697,7 @@ mod imp {
         type ParentType = gtk::ApplicationWindow;
 
         fn class_init(klass: &mut Self::Class) {
+            WsLogPane::ensure_type();
             EndpointPane::ensure_type();
             WelcomePane::ensure_type();
             klass.bind_template();

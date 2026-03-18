@@ -21,6 +21,8 @@ blueprint_files = [
     'bearer_token_pane.blp',
     'collapsed_field_table.blp',
     'endpoint_pane.blp',
+    'ws_endpoint_pane.blp',
+    'ws_log_pane.blp',
     'error_pane.blp',
     'export_dialog.blp',
     'field_action_row.blp',

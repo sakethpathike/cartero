@@ -39,6 +39,8 @@ data/ui/settings/pill.blp
 data/ui/settings/shell.blp
 data/ui/urlencoded_body_pane.blp
 data/ui/welcome/welcome_pane.blp
+data/ui/ws_endpoint_pane.blp
+data/ui/ws_log_pane.blp
 
 src/app.rs
 src/interop.rs
@@ -56,6 +58,7 @@ src/widgets/authentication/mod.rs
 src/widgets/code_view.rs
 src/widgets/dialogs.rs
 src/widgets/endpoint/endpoint_pane.rs
+src/widgets/endpoint/ws_endpoint_pane.rs
 src/widgets/endpoint/mod.rs
 src/widgets/endpoint/response_headers.rs
 src/widgets/endpoint/response_panel.rs

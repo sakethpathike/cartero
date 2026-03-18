@@ -1,0 +1,323 @@
+// Copyright 2024-2026 the Cartero authors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+using Gtk 4.0;
+using Adw 1;
+
+template $CarteroWsEndpointPane: $CarteroBasePane {
+  width-request: 320;
+  height-request: 480;
+
+  Adw.Breakpoint {
+    condition ("max-width: 820sp")
+
+    setters {
+      paned.orientation: vertical;
+      request_pane.width-request: -1;
+      request_pane.height-request: 170;
+      response_pane.width-request: -1;
+      response_pane.height-request: 170;
+    }
+  }
+
+  ShortcutController shortcuts {
+    scope: managed;
+  }
+
+  Box {
+    orientation: vertical;
+
+    Box {
+      styles [
+        "linked",
+      ]
+
+      margin-top: 6;
+      margin-bottom: 6;
+      margin-start: 6;
+      margin-end: 6;
+      orientation: horizontal;
+
+      Label {
+        label: "WS";
+        margin-start: 12;
+        margin-end: 12;
+
+        styles [
+          "dim-label",
+          "bold",
+        ]
+      }
+
+      Entry request_url {
+        sensitive: bind template.read-only inverted;
+        hexpand: true;
+        placeholder-text: _("WebSocket URL (ws:// or wss://)");
+        tooltip-text: _("WebSocket URL");
+        changed => $on_url_changed() swapped;
+        activate => $on_url_activated() swapped;
+      }
+
+      Button cancel {
+        styles [
+          "destructive-action",
+        ]
+
+        action-name: "endpoint.disconnect";
+        icon-name: "process-stop-symbolic";
+        tooltip-text: _("Disconnect");
+      }
+
+      Button send {
+        styles [
+          "suggested-action",
+        ]
+
+        action-name: "endpoint.connect";
+        label: _("Connect");
+        tooltip-text: _("Establish WebSocket Connection");
+      }
+    }
+
+    Separator {
+      orientation: horizontal;
+    }
+
+    Paned paned {
+      styles [
+        "endpoint-pane",
+        "background",
+      ]
+
+      orientation: horizontal;
+      shrink-start-child: false;
+      shrink-end-child: false;
+      resize-start-child: true;
+      resize-end-child: true;
+      position: 500;
+
+      start-child: Notebook request_pane {
+        show-border: false;
+        scrollable: true;
+        width-request: 320;
+
+        NotebookPage {
+          tab: Label {
+            label: _("Parameters");
+          };
+
+          child: ScrolledWindow {
+            hexpand: true;
+            vexpand: true;
+
+            Gtk.Frame {
+              vexpand: false;
+              valign: start;
+              margin-top: 12;
+              margin-bottom: 12;
+              margin-start: 12;
+              margin-end: 12;
+
+              $CarteroFieldTableListView parameter_pane {
+                show-placeholder: true;
+                read-only: bind template.read-only;
+                changed => $on_parameters_change() swapped;
+              }
+            }
+          };
+        }
+
+        NotebookPage {
+          tab: Label {
+            label: _("Headers");
+          };
+
+          child: ScrolledWindow {
+            hexpand: true;
+            vexpand: true;
+
+            Gtk.Box {
+              spacing: 12;
+              margin-top: 12;
+              margin-bottom: 12;
+              margin-start: 12;
+              margin-end: 12;
+              orientation: vertical;
+
+              Gtk.Frame {
+                vexpand: false;
+                valign: start;
+
+                $CarteroFieldTableListView header_pane {
+                  check-overriden: true;
+                  check-overriden-icase: true;
+                  read-only: bind template.read-only;
+                  show-placeholder: true;
+                }
+              }
+            }
+          };
+        }
+
+        NotebookPage {
+          tab: Label {
+            label: _("Variables");
+          };
+
+          child: ScrolledWindow {
+            hexpand: true;
+            vexpand: true;
+
+            Gtk.Box {
+              margin-top: 12;
+              margin-bottom: 12;
+              margin-start: 12;
+              margin-end: 12;
+              spacing: 12;
+              orientation: vertical;
+
+              Gtk.Stack env_file_status {
+                vhomogeneous: false;
+
+                Gtk.StackPage {
+                  name: "env-disabled";
+
+                  child: Gtk.ListBox {
+                    styles [
+                      "boxed-list",
+                    ]
+
+                    Adw.ActionRow {
+                      selectable: false;
+                      focusable: false;
+                      title: _("Cartero supports reading variables from an .env file, but you need to enable the feature first.");
+
+                      Gtk.Button {
+                        valign: center;
+                        vexpand: false;
+                        action-name: "app.preferences-page";
+                        action-target: "'security'";
+                        label: _("Settings");
+                        margin-start: 12;
+                      }
+                    }
+                  };
+                }
+
+                Gtk.StackPage {
+                  name: "unsaved-file";
+
+                  child: Gtk.ListBox {
+                    styles [
+                      "boxed-list",
+                    ]
+
+                    Adw.ActionRow {
+                      selectable: false;
+                      focusable: false;
+                      title: _("Cartero supports reading variables from an .env file, but you have to save the request first.");
+                    }
+                  };
+                }
+
+                Gtk.StackPage {
+                  name: "not-found";
+
+                  child: Gtk.ListBox {
+                    styles [
+                      "boxed-list",
+                    ]
+
+                    Adw.ActionRow {
+                      selectable: false;
+                      focusable: false;
+                      title: _("Place an .env file in the same disk directory as the request or in a parent directory to load the variables in Cartero.");
+
+                      Gtk.Button {
+                        valign: center;
+                        vexpand: false;
+                        action-name: "endpoint.reload-env";
+                        label: _("Check again");
+                        margin-start: 12;
+                      }
+                    }
+                  };
+                }
+
+                Gtk.StackPage {
+                  name: "toggle";
+
+                  child: $CarteroCollapsedFieldTable env_variables {
+                    masked: true;
+                  };
+                }
+              }
+
+              Gtk.Frame {
+                vexpand: false;
+                valign: start;
+
+                $CarteroFieldTableListView variable_pane {
+                  check-overriden: true;
+                  read-only: bind template.read-only;
+                  show-placeholder: true;
+                }
+              }
+            }
+          };
+        }
+
+        NotebookPage {
+          tab: Label {
+            label: _("Message");
+          };
+
+          child: Box {
+            orientation: vertical;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 12;
+            margin-end: 12;
+            spacing: 8;
+
+            ScrolledWindow {
+              hexpand: true;
+              vexpand: true;
+
+              TextView payload_input {
+                wrap-mode: word_char;
+                monospace: true;
+                editable: bind template.read-only inverted;
+              }
+            }
+
+            Button send_message {
+              label: _("Send Message");
+              action-name: "endpoint.send_message";
+              halign: end;
+
+              styles [
+                "suggested-action",
+              ]
+            }
+          };
+        }
+      };
+
+      end-child: $CarteroWsLogPane response_pane {};
+    }
+  }
+}

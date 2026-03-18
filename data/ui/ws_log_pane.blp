@@ -1,0 +1,81 @@
+// Copyright 2024-2026 the Cartero authors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+using Gtk 4.0;
+using Adw 1;
+
+template $CarteroWsLogPane: Box {
+  orientation: vertical;
+  hexpand: true;
+  vexpand: true;
+
+  Box {
+    styles [
+      "background",
+    ]
+
+    orientation: horizontal;
+    margin-top: 6;
+    margin-bottom: 6;
+    margin-start: 12;
+    margin-end: 12;
+    spacing: 8;
+
+    Label connection_status {
+      label: _("Disconnected");
+
+      styles [
+        "dim-label",
+      ]
+    }
+
+    Spinner connection_spinner {
+      spinning: false;
+      visible: false;
+    }
+
+    Box {
+      hexpand: true;
+    }
+
+    Button clear_logs {
+      icon-name: "edit-clear-all-symbolic";
+      tooltip-text: _("Clear Log");
+      action-name: "wslog.clear";
+
+      styles [
+        "flat",
+      ]
+    }
+  }
+
+  Separator {
+    orientation: horizontal;
+  }
+
+  ScrolledWindow {
+    hexpand: true;
+    vexpand: true;
+    hscrollbar-policy: never;
+    vscrollbar-policy: automatic;
+
+    ListView log_list {
+      show-separators: true;
+      single-click-activate: false;
+      enable-rubberband: false;
+    }
+  }
+}

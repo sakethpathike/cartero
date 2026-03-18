@@ -18,7 +18,6 @@
 use glib::Object;
 use gtk::gio;
 use gtk::glib;
-use url::form_urlencoded;
 
 use crate::widgets::shell::BasePane;
 mod imp {
@@ -46,7 +45,7 @@ mod imp {
     use crate::settings::Settings;
     use crate::widgets::authentication::AuthenticationPane;
     use crate::widgets::dialogs::export_dialog_error;
-    use crate::widgets::endpoint::ResponsePanel;
+    use crate::widgets::endpoint::{ResponsePanel, shared};
     use crate::widgets::field::{CollapsedFieldTable, FieldTableListView};
     use crate::widgets::req_body::RequestBodyPane;
     use crate::widgets::shell::BasePaneImpl;
@@ -528,13 +527,13 @@ mod imp {
                 .map(|field| (field.key(), field.value()))
                 .collect::<Vec<(String, String)>>();
             let current_url = self.request_url.text().to_string();
-            let next_url = super::update_queryparams(&current_url, &params);
+            let next_url = shared::update_queryparams(&current_url, &params);
             self.request_url.set_text(&next_url);
         }
 
         fn update_query_params(&self) {
             let url = self.request_url.text().to_string();
-            let params = super::extract_queryparams(&url);
+            let params = shared::extract_queryparams(&url);
             self.obj().request().params().reconcile(&params);
         }
 
@@ -986,53 +985,9 @@ impl Default for EndpointPane {
     }
 }
 
-fn extract_queryparams(url: &str) -> Vec<(String, String)> {
-    let parts = url.split("?").collect::<Vec<&str>>();
-    if parts.len() < 2 {
-        vec![]
-    } else {
-        let combined = parts[1..].join("?");
-        let params = form_urlencoded::parse(combined.as_bytes());
-        params
-            .into_iter()
-            .map(|(key, value)| (String::from(key), String::from(value)))
-            .collect::<_>()
-    }
-}
-
-fn update_queryparams(url: &str, params: &[(impl AsRef<str>, impl AsRef<str>)]) -> String {
-    let url_without_querystring = if url.contains("?") {
-        let parts = url.split("?").collect::<Vec<&str>>();
-        parts[0]
-    } else {
-        url
-    };
-
-    if params.is_empty() {
-        return url_without_querystring.to_string();
-    }
-
-    // This is a hand-crafted implementation of x-www-form-urlencoded
-    // serializing according to the URL spec from WHATWG section 5.2. However,
-    // we skip asserting that the params are scalar strings and we don't
-    // percent-encode them, because the URL doesn't have to be valid yet since
-    // the output of this string is going to the textarea. There's time to
-    // validate and encode the URL when the user sends the request.
-    let mut output = String::new();
-    for (key, value) in params {
-        if !output.is_empty() {
-            output.push('&');
-        }
-        output.push_str(key.as_ref());
-        output.push('=');
-        output.push_str(value.as_ref());
-    }
-    [url_without_querystring, &output].join("?")
-}
-
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use crate::widgets::endpoint::{shared::extract_queryparams, shared::update_queryparams};
 
     #[test]
     fn update_queryparams_good_case() {

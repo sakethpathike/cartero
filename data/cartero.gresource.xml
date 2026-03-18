@@ -6,6 +6,8 @@
     <file alias="bearer_token_pane.ui" compressed="true" preprocess="xml-stripblanks">ui/bearer_token_pane.ui</file>
     <file alias="collapsed_field_table.ui" compressed="true" preprocess="xml-stripblanks">ui/collapsed_field_table.ui</file>
     <file alias="endpoint_pane.ui" compressed="true" preprocess="xml-stripblanks">ui/endpoint_pane.ui</file>
+    <file alias="ws_endpoint_pane.ui" compressed="true" preprocess="xml-stripblanks">ui/ws_endpoint_pane.ui</file>
+    <file alias="ws_log_pane.ui" compressed="true" preprocess="xml-stripblanks">ui/ws_log_pane.ui</file>
     <file alias="error_pane.ui" compressed="true" preprocess="xml-stripblanks">ui/error_pane.ui</file>
     <file alias="export_dialog.ui" compressed="true" preprocess="xml-stripblanks">ui/export_dialog.ui</file>
     <file alias="field_action_row.ui" compressed="true" preprocess="xml-stripblanks">ui/field_action_row.ui</file>

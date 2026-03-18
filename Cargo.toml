@@ -75,10 +75,11 @@ serde_json = { version = "1.0.149", features = ["preserve_order"] }
 serde_urlencoded.workspace = true
 sourceview5 = { version = "0.10.0", features = ["v5_12"] }
 srtemplate.workspace = true
-tokio.workspace = true
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "sync"] }
 toml.workspace = true
 url.workspace = true
 addr = "0.15.6"
+async-channel = "2.5.0"
 
 [target.'cfg(windows)'.dependencies]
 winapi = { version = "0.3.9", features = ["dwmapi", "winnt", "sysinfoapi"] }

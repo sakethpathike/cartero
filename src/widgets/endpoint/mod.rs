@@ -18,6 +18,9 @@
 mod endpoint_pane;
 mod response_headers;
 mod response_panel;
+pub mod shared;
+pub mod ws_endpoint_pane;
+pub mod ws_log_pane;
 
 pub use endpoint_pane::*;
 pub use response_headers::*;
