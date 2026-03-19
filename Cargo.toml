@@ -57,6 +57,7 @@ app_updater = []
 adw = { version = "0.8.1", package = "libadwaita", features = ["v1_5"] }
 base64.workspace = true
 cartero_http = { path = "crates/cartero-http" }
+cartero_tungstenite_client = { path = "crates/cartero-tungstenite-impl" }
 cartero_interop = { path = "crates/cartero-interop" }
 cartero_isahc_client = { path = "crates/cartero-isahc-client" }
 cartero_code_exporters = { path = "crates/cartero-code-exporters" }
