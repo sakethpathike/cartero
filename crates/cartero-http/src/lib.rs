@@ -22,7 +22,7 @@ mod auth;
 mod body;
 mod environment;
 mod request;
-mod url;
+pub mod url;
 
 pub use environment::*;
 pub use request::BoundRequest;

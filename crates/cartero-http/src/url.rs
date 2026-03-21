@@ -19,16 +19,19 @@ use url::Url;
 
 use crate::RequestError;
 
-pub(crate) fn normalize_url(url: &str) -> Result<String, RequestError> {
+pub fn normalize_url(url: &str, supported_schemes: &Vec<&str>) -> Result<String, RequestError> {
     if !url.contains("://") {
         return Err(RequestError::MissingProtocol);
     }
     match Url::parse(url) {
         Ok(url) => {
+            let url_scheme = url.scheme();
+
             // Check for protocol as well.
-            match url.scheme() {
-                "http" | "https" => Ok(url.to_string()),
-                other => Err(RequestError::UnsupportedProtocol(other.to_owned())),
+            if supported_schemes.contains(&url_scheme) {
+                Ok(url.to_string())
+            } else {
+                Err(RequestError::UnsupportedProtocol(url_scheme.to_owned()))
             }
         }
         Err(url::ParseError::RelativeUrlWithoutBase) => Err(RequestError::MissingProtocol),
@@ -42,6 +45,7 @@ mod tests {
 
     #[test]
     pub fn test_url_normalization() {
+        let supported_schemes = vec!["http", "https"];
         let positive = vec![
             // These are straightforward.
             "https://example.com/api/users",
@@ -87,7 +91,7 @@ mod tests {
         ];
 
         for url in positive {
-            let result = normalize_url(url);
+            let result = normalize_url(url, &supported_schemes);
             assert!(
                 result.is_ok(),
                 "{} should have been accepted, was {:?}",
@@ -97,36 +101,39 @@ mod tests {
         }
 
         for url in wrong_protocol {
-            let result = normalize_url(url);
+            let result = normalize_url(url, &supported_schemes);
             let Err(RequestError::UnsupportedProtocol(_)) = result else {
                 panic!("{} should have been an unsupported protocol", url);
             };
         }
 
         for url in missing_protocol {
-            let result = normalize_url(url);
+            let result = normalize_url(url, &supported_schemes);
             assert!(result.is_err());
         }
     }
 
     #[test]
     pub fn test_remove_leading_space() {
+        let supported_schemes = vec!["http", "https"];
         let url = " https://example.com/api/v1/users";
-        let actual = normalize_url(url).unwrap();
+        let actual = normalize_url(url, &supported_schemes).unwrap();
         assert_eq!(actual, "https://example.com/api/v1/users");
     }
 
     #[test]
     pub fn test_remove_trailing_space() {
         let url = "https://example.com/api/v1/users ";
-        let actual = normalize_url(url).unwrap();
+        let supported_schemes = vec!["http", "https"];
+        let actual = normalize_url(url, &supported_schemes).unwrap();
         assert_eq!(actual, "https://example.com/api/v1/users");
     }
 
     #[test]
     pub fn test_remove_leading_and_trailing_space() {
         let url = " https://example.com/api/v1/users ";
-        let actual = normalize_url(url).unwrap();
+        let supported_schemes = vec!["http", "https"];
+        let actual = normalize_url(url, &supported_schemes).unwrap();
         assert_eq!(actual, "https://example.com/api/v1/users");
     }
 }
