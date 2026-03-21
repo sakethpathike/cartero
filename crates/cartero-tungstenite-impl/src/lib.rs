@@ -15,6 +15,11 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+mod conversions;
+
+use crate::conversions::{WsError, WsSendError};
+use cartero_http::RequestError;
+use cartero_http::url::normalize_url;
 use futures_util::{SinkExt, StreamExt};
 use tokio::sync::broadcast::{Receiver, Sender};
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
@@ -43,22 +48,15 @@ pub async fn start_ws_streaming(
     connector: Option<Connector>,
     event_sender: Sender<WsEvent>,
     mut command_receiver: Receiver<WsCommand>,
-) {
-    let ws_request = url.into_client_request().unwrap();
-    let (ws_stream, _) =
-        match connect_async_tls_with_config(ws_request, config, false, connector).await {
-            Ok(stream) => stream,
-            Err(error) => {
-                event_sender
-                    .send(WsEvent::Error(error.to_string()))
-                    .expect("Couldn't send the WsError Event");
-                return;
-            }
-        };
+) -> Result<(), RequestError> {
+    let ws_request = normalize_url(url, &vec!["wss", "ws"])?
+        .into_client_request()
+        .map_err(WsError)?;
+    let (ws_stream, _) = connect_async_tls_with_config(ws_request, config, false, connector)
+        .await
+        .map_err(WsError)?;
 
-    event_sender
-        .send(WsEvent::Connected)
-        .expect("Couldn't send the WsConnectedEvent");
+    event_sender.send(WsEvent::Connected).map_err(WsSendError)?;
 
     let (mut write_to_ws, mut read_from_ws) = ws_stream.split();
 
@@ -121,10 +119,12 @@ pub async fn start_ws_streaming(
     // we have to cancel/abort the tasks even if only one finishes, since zombie tasks might spawn, hence the vice versa aborting
     tokio::select! {
         _ = &mut receive_task => {
-            send_task.abort();
+            send_task.abort()
         }
         _ = &mut send_task => {
-            receive_task.abort();
+            receive_task.abort()
         }
     }
+
+    Ok(())
 }

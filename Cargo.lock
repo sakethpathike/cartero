@@ -332,6 +332,7 @@ dependencies = [
 name = "cartero_tungstenite_client"
 version = "26.1.0"
 dependencies = [
+ "cartero_http",
  "futures-util",
  "rustls",
  "rustls-native-certs",

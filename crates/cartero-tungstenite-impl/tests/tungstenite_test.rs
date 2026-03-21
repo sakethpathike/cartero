@@ -47,6 +47,7 @@ async fn tungstenite_test() {
             command_receiver,
         )
         .await
+        .unwrap()
     });
 
     let expected_messages = vec![

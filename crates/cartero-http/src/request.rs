@@ -49,7 +49,7 @@ impl BoundRequest {
         }
 
         let resolved = value.resolve()?;
-        let url = normalize_url(&resolved.url())?;
+        let url = normalize_url(&resolved.url(), &Vec::from(["http", "https"]))?;
 
         let method = resolved.method();
 
