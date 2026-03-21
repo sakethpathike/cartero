@@ -43,9 +43,23 @@ template $CarteroWindow: Adw.ApplicationWindow {
         spacing: 5;
 
         Button {
-          action-name: "win.new";
-          icon-name: 'tab-new-symbolic';
-          tooltip-text: _("New");
+          action-name: "win.new_http";
+          tooltip-text: _("New HTTP tab");
+
+          child: Adw.ButtonContent {
+            icon-name: "tab-new-symbolic";
+            label: _("HTTP");
+          };
+        }
+
+        Button {
+          action-name: "win.new_ws";
+          tooltip-text: _("New WebSocket tab");
+
+          child: Adw.ButtonContent {
+            icon-name: "tab-new-symbolic";
+            label: _("WS");
+          };
         }
 
         Separator {}

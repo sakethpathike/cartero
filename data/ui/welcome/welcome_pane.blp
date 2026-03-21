@@ -58,11 +58,25 @@ template $CarteroWelcomePane: Adw.BreakpointBin {
               "suggested-action",
             ]
 
-            action-name: "win.new";
+            action-name: "win.new_http";
 
             child: Adw.ButtonContent {
               icon-name: "tab-new-symbolic";
-              label: _("New tab");
+              label: _("New HTTP tab");
+            };
+          }
+
+          Gtk.Button {
+            styles [
+              "pill",
+              "suggested-action",
+            ]
+
+            action-name: "win.new_ws";
+
+            child: Adw.ButtonContent {
+              icon-name: "tab-new-symbolic";
+              label: _("New WebSocket tab");
             };
           }
 

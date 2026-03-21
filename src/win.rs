@@ -312,7 +312,16 @@ mod imp {
         /// is triggered via the header bar button, the dropdown menu item or
         /// the key binding. Also triggered by the "New endpoint" button in the
         /// welcome screen.
-        pub(super) fn action_new_endpoint(&self) {
+        pub(super) fn action_new_http_endpoint(&self) {
+            self.kill_clean_drafts();
+
+            let pane = EndpointPane::default();
+            self.insert_pane_into_tabs(&pane.clone().upcast());
+            let _ = pane.activate_action("endpoint.focus-url", None);
+        }
+
+        // Similar to `action_new_http_endpoint`, but this triggers the websocket pane
+        pub(super) fn action_new_ws_endpoint(&self) {
             self.kill_clean_drafts();
 
             let pane = WsEndpointPane::default();
@@ -817,12 +826,22 @@ mod imp {
                 }
             ));
 
-            let action_new = ActionEntry::builder("new")
+            let action_new_http = ActionEntry::builder("new_http")
                 .activate(glib::clone!(
                     #[weak(rename_to = window)]
                     self,
                     move |_, _, _| {
-                        window.action_new_endpoint();
+                        window.action_new_http_endpoint();
+                    }
+                ))
+                .build();
+
+            let action_new_ws = ActionEntry::builder("new_ws")
+                .activate(glib::clone!(
+                    #[weak(rename_to = window)]
+                    self,
+                    move |_, _, _| {
+                        window.action_new_ws_endpoint();
                     }
                 ))
                 .build();
@@ -935,7 +954,8 @@ mod imp {
 
             let obj = self.obj();
             obj.add_action_entries([
-                action_new,
+                action_new_http,
+                action_new_ws,
                 action_request,
                 action_open,
                 action_save,
