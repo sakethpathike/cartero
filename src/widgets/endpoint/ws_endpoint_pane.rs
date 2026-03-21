@@ -27,6 +27,7 @@ mod imp {
     use crate::widgets::field::{CollapsedFieldTable, FieldTableListView};
     use crate::widgets::shell::BasePaneImpl;
     use adw::subclass::breakpoint_bin::BreakpointBinImpl;
+    use cartero_http::RequestError;
     use cartero_objects::{EnvFile, Field, Request};
     use cartero_tungstenite_client::{WsCommand, WsEvent, start_ws_streaming};
     use formatx::formatx;
@@ -469,6 +470,7 @@ mod imp {
         }
 
         fn action_connect(&self) {
+            self.response_pane.show_logs();
             let obj = self.obj();
             obj.set_busy(true);
             self.response_pane.set_connecting();
@@ -478,6 +480,7 @@ mod imp {
             self.command_sender.replace(Some(command_sender));
 
             let (gtk_sender, gtk_receiver) = async_channel::bounded::<WsEvent>(10);
+            let gtk_sender_err = gtk_sender.clone();
             let request_url = self.request_url.text().to_string();
 
             std::thread::spawn(move || {
@@ -498,7 +501,62 @@ mod imp {
                             event_sender,
                             command_receiver,
                         )
-                        .await;
+                        .await
+                            .unwrap_or_else(|request_error| {
+                                let (title, desc) = match request_error {
+                                    RequestError::EmptyUrl => (
+                                        "Empty URL",
+                                        "No WebSocket URL was provided.".to_string(),
+                                    ),
+                                    RequestError::UrlBadParse => (
+                                        "Invalid URL",
+                                        "The URL could not be parsed. Make sure it is a valid ws:// or wss:// address.".to_string(),
+                                    ),
+                                    RequestError::MissingProtocol => (
+                                        "Missing Protocol",
+                                        "The URL must start with ws:// or wss://.".to_string(),
+                                    ),
+                                    RequestError::UnsupportedProtocol(p) => (
+                                        "Unsupported Protocol",
+                                        format!("The protocol '{}' is not supported. Use ws:// or wss://.", p),
+                                    ),
+                                    RequestError::VariableNotFound(v) => (
+                                        "Variable Not Found",
+                                        format!("The variable '{}' is referenced in the URL but was not defined.", v),
+                                    ),
+                                    RequestError::BadInterpolation => (
+                                        "Bad Interpolation",
+                                        "A variable placeholder in the URL is malformed.".to_string(),
+                                    ),
+                                    RequestError::InvalidHeaderName(h) => (
+                                        "Invalid Header Name",
+                                        format!("'{}' is not a valid header name.", h),
+                                    ),
+                                    RequestError::InvalidHeaderValue(v) => (
+                                        "Invalid Header Value",
+                                        format!("'{}' is not a valid header value.", v),
+                                    ),
+                                    RequestError::ProxyConfigError(e) => (
+                                        "Proxy Configuration Error",
+                                        e.to_string(),
+                                    ),
+                                    RequestError::NetworkError(e) => (
+                                        "Network Error",
+                                        e.to_string(),
+                                    ),
+                                    RequestError::IOError(e) => (
+                                        "IO Error",
+                                        e.to_string(),
+                                    ),
+                                    _ => (
+                                        "Unexpected Error",
+                                        "An error occurred that should not happen in a WebSocket connection.".to_string(),
+                                    ),
+                                };
+                                gtk_sender_err
+                                    .send_blocking(WsEvent::Error(format!("{}\n{}", title, desc)))
+                                    .ok();
+                            });
                     });
             });
 
@@ -519,11 +577,16 @@ mod imp {
                         WsEvent::MessageReceived(msg) => pane.append_entry(&msg, false),
                         WsEvent::Info(msg) => pane.append_entry(&msg, false),
                         WsEvent::Error(msg) => {
+                            pane.show_error("Connection Error", &msg);
+                            obj.set_busy(false);
+                            obj.set_connected(false);
                             pane.append_entry(&msg, false);
                             pane.set_disconnected();
                         }
                         WsEvent::Disconnected => {
                             pane.set_disconnected();
+                            obj.set_busy(false);
+                            obj.set_connected(false);
                             obj.set_read_only(false);
                             obj.set_connected(false);
                             break;

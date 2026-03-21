@@ -59,6 +59,7 @@ impl WsLogEntry {
 }
 
 mod imp {
+    use crate::widgets::ErrorPane;
     use glib::subclass::InitializingObject;
     use gtk::gio::{self, SimpleAction, SimpleActionGroup};
     use gtk::glib;
@@ -81,6 +82,10 @@ mod imp {
         // we gotta initialize (set) ListStore once and append in it rather
         // than changing the state of `entries` itself
         pub(super) entries: OnceCell<gio::ListStore>,
+        #[template_child]
+        pub(crate) log_stack: TemplateChild<gtk::Stack>,
+        #[template_child]
+        pub(crate) error_pane: TemplateChild<ErrorPane>,
     }
 
     #[glib::object_subclass]
@@ -180,6 +185,17 @@ impl WsLogPane {
     pub fn append_entry(&self, text: &str, sent: bool) {
         let entry = WsLogEntry::new(text, sent);
         self.imp().entries.get().unwrap().append(&entry);
+    }
+
+    pub fn show_error(&self, title: &str, description: &str) {
+        let imp = self.imp();
+        imp.error_pane.set_title(title);
+        imp.error_pane.set_subtitle(description);
+        imp.log_stack.set_visible_child_name("error");
+    }
+
+    pub fn show_logs(&self) {
+        self.imp().log_stack.set_visible_child_name("logs");
     }
 
     pub fn set_connected(&self) {
