@@ -14,13 +14,12 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-use cartero_tungstenite_client::{WsCommand, WsEvent, start_ws_streaming};
+use cartero_tungstenite_impl::{WsCommand, WsEvent, start_ws_streaming};
 use rustls::{ClientConfig, RootCertStore};
 use std::sync::Arc;
 use tokio::spawn;
 use tokio::sync::broadcast::channel;
 use tokio_tungstenite::Connector;
-use tokio_tungstenite::tungstenite::protocol::WebSocketConfig;
 
 #[tokio::test]
 async fn tungstenite_test() {
@@ -41,7 +40,7 @@ async fn tungstenite_test() {
 
         start_ws_streaming(
             ws_url,
-            Some(WebSocketConfig::default()), // we might need to add a new component on UI for custom configuration stuff
+            vec![],
             Some(Connector::Rustls(Arc::new(tls_config))),
             event_sender,
             command_receiver,
@@ -99,9 +98,9 @@ async fn tungstenite_test() {
                 WsEvent::Info(info) => {
                     println!("Info: {}", info);
                 }
-                WsEvent::Error(err) => {
-                    println!("Test failed with error: {}", err);
-                    panic!("Error received: {}", err);
+                WsEvent::Error { title, desc } => {
+                    println!("Test failed with error: {},{}", title, desc);
+                    panic!("Error received: {},{}", title, desc);
                 }
                 WsEvent::Disconnected => {
                     assert_eq!(msg_index, expected_messages_clone.len());

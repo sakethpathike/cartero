@@ -16,7 +16,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 [package]
-name = "cartero_tungstenite_client"
+name = "cartero_tungstenite_impl"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

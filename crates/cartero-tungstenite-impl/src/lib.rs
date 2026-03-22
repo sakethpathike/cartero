@@ -16,6 +16,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 mod conversions;
+pub mod utils;
 
 use crate::conversions::{WsError, WsSendError};
 use cartero_http::RequestError;
@@ -32,7 +33,7 @@ pub enum WsEvent {
     Connected,
     MessageReceived(String),
     Info(String),
-    Error(String),
+    Error { title: String, desc: String },
     Disconnected,
 }
 
@@ -92,7 +93,10 @@ pub async fn start_ws_streaming(
 
                 Some(Err(error)) => {
                     if event_sender
-                        .send(WsEvent::Error(error.to_string()))
+                        .send(WsEvent::Error {
+                            title: error.to_string(),
+                            desc: "".parse().unwrap(),
+                        })
                         .is_err()
                     {
                         break;

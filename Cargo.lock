@@ -226,7 +226,7 @@ dependencies = [
  "cartero_interop",
  "cartero_isahc_client",
  "cartero_objects",
- "cartero_tungstenite_client",
+ "cartero_tungstenite_impl",
  "formatx",
  "formdata",
  "futures-lite 2.6.1",
@@ -329,7 +329,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "cartero_tungstenite_client"
+name = "cartero_tungstenite_impl"
 version = "26.1.0"
 dependencies = [
  "cartero_http",
@@ -339,10 +339,6 @@ dependencies = [
  "tokio",
  "tokio-tungstenite",
 ]
-
-[[package]]
-name = "cartero_ws"
-version = "26.1.0"
 
 [[package]]
 name = "castaway"
