@@ -483,6 +483,16 @@ mod imp {
             let gtk_sender_err = gtk_sender.clone();
             let request_url = self.request_url.text().to_string();
 
+            let headers = self
+                .obj()
+                .request()
+                .headers()
+                .iter::<Field>()
+                .filter_map(|field| field.ok())
+                .filter(|field| field.active())
+                .map(|field| (field.key(), field.value()))
+                .collect::<Vec<(String, String)>>();
+
             std::thread::spawn(move || {
                 tokio::runtime::Runtime::new()
                     .unwrap()
@@ -494,9 +504,10 @@ mod imp {
                                 }
                             }
                         });
+
                         start_ws_streaming(
                             &request_url,
-                            None,
+                            headers,
                             None,
                             event_sender,
                             command_receiver,

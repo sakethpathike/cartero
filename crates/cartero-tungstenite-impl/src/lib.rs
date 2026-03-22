@@ -24,7 +24,7 @@ use futures_util::{SinkExt, StreamExt};
 use tokio::sync::broadcast::{Receiver, Sender};
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::protocol::WebSocketConfig;
-use tokio_tungstenite::tungstenite::{Message, Utf8Bytes};
+use tokio_tungstenite::tungstenite::{ClientRequestBuilder, Message, Utf8Bytes};
 use tokio_tungstenite::{Connector, connect_async_tls_with_config};
 
 #[derive(Debug, Clone)]
@@ -44,17 +44,28 @@ pub enum WsCommand {
 
 pub async fn start_ws_streaming(
     url: &str,
-    config: Option<WebSocketConfig>,
+    headers: Vec<(String, String)>,
     connector: Option<Connector>,
     event_sender: Sender<WsEvent>,
     mut command_receiver: Receiver<WsCommand>,
 ) -> Result<(), RequestError> {
-    let ws_request = normalize_url(url, &vec!["wss", "ws"])?
+    let ws_request = headers
+        .iter()
+        .fold(
+            ClientRequestBuilder::new(normalize_url(url, &vec!["wss", "ws"])?.parse().unwrap()),
+            |builder, (key, value)| builder.with_header(key, value),
+        )
         .into_client_request()
         .map_err(WsError)?;
-    let (ws_stream, _) = connect_async_tls_with_config(ws_request, config, false, connector)
-        .await
-        .map_err(WsError)?;
+
+    let (ws_stream, _) = connect_async_tls_with_config(
+        ws_request,
+        Some(WebSocketConfig::default()),
+        false,
+        connector,
+    )
+    .await
+    .map_err(WsError)?;
 
     event_sender.send(WsEvent::Connected).map_err(WsSendError)?;
 
